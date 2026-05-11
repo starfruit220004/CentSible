@@ -1,13 +1,17 @@
 import React, { useState } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity,
-  StyleSheet, Alert, KeyboardAvoidingView, Platform, ScrollView,
+  StyleSheet, KeyboardAvoidingView, Platform, ScrollView,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { API_URL } from '../constants/config';
+import { useAlert } from '../context/AlertContext';
+
+import { Lock, Eye, EyeOff, CheckCircle } from 'lucide-react-native';
 
 export const ResetPasswordScreen = ({ navigation, route }: any) => {
   const { email, code } = route.params;
+  const { showAlert } = useAlert();
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showNew, setShowNew] = useState(false);
@@ -16,11 +20,11 @@ export const ResetPasswordScreen = ({ navigation, route }: any) => {
 
   const handleReset = async () => {
     if (!newPassword.trim() || !confirmPassword.trim())
-      return Alert.alert('Missing Info', 'Please fill in all fields.');
+      return showAlert('Missing Info', 'Please fill in all fields.');
     if (newPassword.length < 6)
-      return Alert.alert('Weak Password', 'Password must be at least 6 characters.');
+      return showAlert('Weak Password', 'Password must be at least 6 characters.');
     if (newPassword !== confirmPassword)
-      return Alert.alert('Mismatch', 'Passwords do not match.');
+      return showAlert('Mismatch', 'Passwords do not match.');
 
     try {
       setLoading(true);
@@ -30,12 +34,12 @@ export const ResetPasswordScreen = ({ navigation, route }: any) => {
         body: JSON.stringify({ email, code, new_password: newPassword }),
       });
       const data = await res.json();
-      if (!res.ok) return Alert.alert('Error', data.error || 'Reset failed.');
-      Alert.alert('✅ Success!', 'Your password has been reset. You can now login.', [
+      if (!res.ok) return showAlert('Error', data.error || 'Reset failed.');
+      showAlert('Success!', 'Your password has been reset. You can now login.', [
         { text: 'Login', onPress: () => navigation.navigate('Login') },
       ]);
     } catch (e: any) {
-      Alert.alert('Error', 'Something went wrong. Please try again.');
+      showAlert('Error', 'Something went wrong. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -56,7 +60,7 @@ export const ResetPasswordScreen = ({ navigation, route }: any) => {
 
           {/* Header */}
           <View style={styles.iconWrap}>
-            <Text style={styles.iconText}>🔒</Text>
+            <Lock size={44} color="#4CAF50" />
           </View>
           <Text style={styles.title}>Reset Password</Text>
           <Text style={styles.sub}>Enter your new password below.</Text>
@@ -74,7 +78,7 @@ export const ResetPasswordScreen = ({ navigation, route }: any) => {
                 secureTextEntry={!showNew}
               />
               <TouchableOpacity onPress={() => setShowNew(!showNew)} style={styles.eyeBtn}>
-                <Text style={styles.eyeText}>{showNew ? '👁️' : '🙈'}</Text>
+                {showNew ? <Eye size={20} color="#BDBDBD" /> : <EyeOff size={20} color="#BDBDBD" />}
               </TouchableOpacity>
             </View>
           </View>
@@ -92,7 +96,7 @@ export const ResetPasswordScreen = ({ navigation, route }: any) => {
                 secureTextEntry={!showConfirm}
               />
               <TouchableOpacity onPress={() => setShowConfirm(!showConfirm)} style={styles.eyeBtn}>
-                <Text style={styles.eyeText}>{showConfirm ? '👁️' : '🙈'}</Text>
+                {showConfirm ? <Eye size={20} color="#BDBDBD" /> : <EyeOff size={20} color="#BDBDBD" />}
               </TouchableOpacity>
             </View>
           </View>

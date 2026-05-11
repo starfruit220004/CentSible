@@ -1,9 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Modal, View, Text, TouchableOpacity, StyleSheet, Pressable, Image, TextInput, Alert, ActivityIndicator,
+  Modal, View, Text, TouchableOpacity, StyleSheet, Pressable, Image, TextInput, ActivityIndicator,
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { useAuth } from '../context/AuthContext';
+import { useAlert } from '../context/AlertContext';
+
+import { User, Camera } from 'lucide-react-native';
 
 interface Props {
   visible: boolean;
@@ -12,6 +15,7 @@ interface Props {
 
 export const ProfileModal = ({ visible, onClose }: Props) => {
   const { user, logout, updateProfile } = useAuth();
+  const { showAlert } = useAlert();
   const [isEditing, setIsEditing] = useState(false);
   const [loading, setLoading] = useState(false);
   
@@ -42,7 +46,7 @@ export const ProfileModal = ({ visible, onClose }: Props) => {
 
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (status !== 'granted') {
-      Alert.alert('Permission Denied', 'Sorry, we need camera roll permissions to make this work!');
+      showAlert('Permission Denied', 'Sorry, we need camera roll permissions to make this work!');
       return;
     }
 
@@ -63,7 +67,7 @@ export const ProfileModal = ({ visible, onClose }: Props) => {
   };
 
   const handleSave = async () => {
-    if (!editData.username.trim()) return Alert.alert('Error', 'Username cannot be empty');
+    if (!editData.username.trim()) return showAlert('Error', 'Username cannot be empty');
     
     try {
       setLoading(true);
@@ -73,9 +77,9 @@ export const ProfileModal = ({ visible, onClose }: Props) => {
         profile_picture: editData.profile_picture,
       });
       setIsEditing(false);
-      Alert.alert('Success', 'Profile updated successfully');
+      showAlert('Success', 'Profile updated successfully');
     } catch (e: any) {
-      Alert.alert('Update Failed', e.message || 'Something went wrong');
+      showAlert('Update Failed', e.message || 'Something went wrong');
     } finally {
       setLoading(false);
     }
@@ -104,12 +108,12 @@ export const ProfileModal = ({ visible, onClose }: Props) => {
               {editData.profile_picture ? (
                 <Image source={{ uri: editData.profile_picture }} style={styles.avatarImage} />
               ) : (
-                <Text style={styles.avatarEmoji}>👤</Text>
+                <User size={50} color="#4CAF50" />
               )}
             </View>
             {isEditing && (
               <View style={styles.editBadge}>
-                <Text style={styles.editIcon}>📸</Text>
+                <Camera size={16} color="#FFFFFF" />
               </View>
             )}
           </TouchableOpacity>

@@ -16,14 +16,16 @@ import { VerifyOTPScreen } from '../screens/VerifyOTPScreen';
 import { ResetPasswordScreen } from '../screens/ResetPasswordScreen';
 import { useAuth } from '../context/AuthContext';
 
+import { Home, Plus, ClipboardList, Target } from 'lucide-react-native';
+
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
 
-type TabIconProps = { emoji: string; focused: boolean };
+type TabIconProps = { Icon: any; focused: boolean };
 
-const TabIcon = ({ emoji, focused }: TabIconProps) => (
+const TabIcon = ({ Icon, focused }: TabIconProps) => (
   <View style={[tabStyles.iconWrap, focused && tabStyles.iconWrapActive]}>
-    <Text style={tabStyles.emoji}>{emoji}</Text>
+    <Icon size={20} color={focused ? '#2E7D32' : '#BDBDBD'} />
   </View>
 );
 
@@ -53,19 +55,19 @@ const MainTabs = () => {
     >
       <Tab.Screen
         name="Dashboard" component={DashboardScreen}
-        options={{ tabBarLabel: 'Home', tabBarIcon: ({ focused }) => <TabIcon emoji="🏠" focused={focused} /> }}
+        options={{ tabBarLabel: 'Home', tabBarIcon: ({ focused }) => <TabIcon Icon={Home} focused={focused} /> }}
       />
       <Tab.Screen
         name="AddExpense" component={AddExpenseScreen}
-        options={{ tabBarLabel: 'Add', tabBarIcon: ({ focused }) => <TabIcon emoji="➕" focused={focused} /> }}
+        options={{ tabBarLabel: 'Add', tabBarIcon: ({ focused }) => <TabIcon Icon={Plus} focused={focused} /> }}
       />
       <Tab.Screen
         name="History" component={HistoryScreen}
-        options={{ tabBarLabel: 'History', tabBarIcon: ({ focused }) => <TabIcon emoji="📋" focused={focused} /> }}
+        options={{ tabBarLabel: 'History', tabBarIcon: ({ focused }) => <TabIcon Icon={ClipboardList} focused={focused} /> }}
       />
       <Tab.Screen
         name="Goals" component={GoalsScreen}
-        options={{ tabBarLabel: 'Goals', tabBarIcon: ({ focused }) => <TabIcon emoji="🎯" focused={focused} /> }}
+        options={{ tabBarLabel: 'Goals', tabBarIcon: ({ focused }) => <TabIcon Icon={Target} focused={focused} /> }}
       />
     </Tab.Navigator>
   );

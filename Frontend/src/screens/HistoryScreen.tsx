@@ -18,6 +18,27 @@ const DATE_OPTIONS = [
   { label: 'This month', value: 'month' },
 ] as const;
 
+import { 
+  ClipboardList, Search, ShoppingBag, ChevronDown, Check, 
+  Layers, UtensilsCrossed, Bus, BookOpen, Gamepad2, 
+  Activity, Shirt, Package, Banknote 
+} from 'lucide-react-native';
+
+const CategoryIcon = ({ icon, color, size = 18 }: { icon: string; color?: string; size?: number }) => {
+  const props = { color: color || '#2E7D32', size };
+  switch (icon) {
+    case 'UtensilsCrossed': return <UtensilsCrossed {...props} />;
+    case 'Bus':             return <Bus {...props} />;
+    case 'BookOpen':        return <BookOpen {...props} />;
+    case 'Gamepad2':        return <Gamepad2 {...props} />;
+    case 'Activity':        return <Activity {...props} />;
+    case 'Shirt':           return <Shirt {...props} />;
+    case 'Package':         return <Package {...props} />;
+    case 'Layers':          return <Layers {...props} />;
+    default:                return <Banknote {...props} />;
+  }
+};
+
 export const HistoryScreen = () => {
   const { expenses, deleteExpense } = useBudget();
 
@@ -30,7 +51,7 @@ export const HistoryScreen = () => {
 
   // All options including "All"
   const allCategoryOptions = [
-    { value: 'all', label: '🗂 All Categories' },
+    { value: 'all', label: 'All Categories', icon: 'Layers' },
     ...CATEGORIES,
   ];
 
@@ -41,11 +62,8 @@ export const HistoryScreen = () => {
     return allCategoryOptions.filter(c => c.label.toLowerCase().includes(q));
   }, [search]);
 
-  // Active category label for the button
-  const activeCategoryLabel =
-    categoryFilter === 'all'
-      ? 'All Categories'
-      : CATEGORIES.find(c => c.value === categoryFilter)?.label ?? categoryFilter;
+  // Active category
+  const activeCategory = allCategoryOptions.find(c => c.value === categoryFilter);
 
   // Filter expenses
   const filtered = useMemo(() => {
@@ -76,7 +94,10 @@ export const HistoryScreen = () => {
   const ListHeader = () => (
     <View>
       {/* Header */}
-      <Text style={styles.header}>Expense History 📋</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 4 }}>
+        <Text style={styles.header}>Expense History</Text>
+        <ClipboardList size={26} color="#1B5E20" />
+      </View>
       <Text style={styles.sub}>{expenses.length} total transactions</Text>
 
       {/* ── Date filter chips (only 4, stays clean) ── */}
@@ -105,19 +126,22 @@ export const HistoryScreen = () => {
         onPress={() => setModalVisible(true)}
         activeOpacity={0.8}
       >
-        <Text
-          style={[
-            styles.dropdownBtnText,
-            categoryFilter !== 'all' && styles.dropdownBtnTextActive,
-          ]}
-          numberOfLines={1}
-        >
-          {activeCategoryLabel}
-        </Text>
-        <Text style={[
-          styles.dropdownArrow,
-          categoryFilter !== 'all' && { color: '#FFFFFF' },
-        ]}>▾</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}>
+          <CategoryIcon 
+            icon={activeCategory?.icon ?? ''} 
+            color={categoryFilter !== 'all' ? '#FFFFFF' : '#9E9E9E'} 
+          />
+          <Text
+            style={[
+              styles.dropdownBtnText,
+              categoryFilter !== 'all' && styles.dropdownBtnTextActive,
+            ]}
+            numberOfLines={1}
+          >
+            {activeCategory?.label ?? categoryFilter}
+          </Text>
+        </View>
+        <ChevronDown size={20} color={categoryFilter !== 'all' ? '#FFFFFF' : '#BDBDBD'} />
       </TouchableOpacity>
 
       {/* Active filter summary */}
@@ -129,7 +153,7 @@ export const HistoryScreen = () => {
           <TouchableOpacity
             onPress={() => { setDateFilter('all'); setCategoryFilter('all'); }}
           >
-            <Text style={styles.clearAll}>Clear filters ✕</Text>
+            <Text style={styles.clearAll}>Clear filters</Text>
           </TouchableOpacity>
         )}
       </View>
@@ -139,12 +163,12 @@ export const HistoryScreen = () => {
   const ListEmpty = () => (
     <View style={styles.empty}>
       <View style={styles.emptyIllustration}>
-        <Text style={styles.emptyEmoji}>👜</Text>
+        <ShoppingBag size={56} color="#4CAF50" />
       </View>
       <Text style={styles.emptyText}>No expenses found.</Text>
       <Text style={styles.emptyHint}>
         {expenses.length === 0
-          ? 'Tap ➕ to add your first expense.'
+          ? 'Tap Add to record your first expense.'
           : 'Try changing the filters above.'}
       </Text>
     </View>
@@ -187,7 +211,7 @@ export const HistoryScreen = () => {
 
             {/* Search box */}
             <View style={styles.searchBox}>
-              <Text style={styles.searchIcon}>🔍</Text>
+              <Search size={18} color="#BDBDBD" />
               <TextInput
                 style={styles.searchInput}
                 placeholder="Search category…"
@@ -217,10 +241,13 @@ export const HistoryScreen = () => {
                     onPress={() => handleSelectCategory(item.value)}
                     activeOpacity={0.7}
                   >
-                    <Text style={[styles.optionLabel, isActive && styles.optionLabelActive]}>
-                      {item.label}
-                    </Text>
-                    {isActive && <Text style={styles.optionCheck}>✓</Text>}
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 }}>
+                      <CategoryIcon icon={item.icon} color={isActive ? '#2E7D32' : '#757575'} />
+                      <Text style={[styles.optionLabel, isActive && styles.optionLabelActive]}>
+                        {item.label}
+                      </Text>
+                    </View>
+                    {isActive && <Check size={20} color="#4CAF50" />}
                   </TouchableOpacity>
                 );
               }}

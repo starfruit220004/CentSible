@@ -1,13 +1,17 @@
 import React, { useState } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity,
-  StyleSheet, Alert, KeyboardAvoidingView, Platform, ScrollView,
+  StyleSheet, KeyboardAvoidingView, Platform, ScrollView,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../context/AuthContext';
+import { useAlert } from '../context/AlertContext';
+
+import { Sprout, Eye, EyeOff } from 'lucide-react-native';
 
 export const RegisterScreen = ({ navigation }: any) => {
   const { register, continueAsGuest, isGuest } = useAuth();
+  const { showAlert } = useAlert();
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -31,17 +35,17 @@ export const RegisterScreen = ({ navigation }: any) => {
 
   const handleRegister = async () => {
     if (!username.trim() || !password.trim())
-      return Alert.alert('Missing Info', 'Please enter username and password.');
+      return showAlert('Missing Info', 'Please enter username and password.');
     
     const passError = validatePassword(password);
-    if (passError) return Alert.alert('Weak Password', passError);
+    if (passError) return showAlert('Weak Password', passError);
 
     try {
       setLoading(true);
       await register(username.trim(), email.trim(), password);
       // No navigation.replace needed — AppNavigator switches automatically
     } catch (e: any) {
-      Alert.alert('Registration Failed', e.message);
+      showAlert('Registration Failed', e.message);
     } finally {
       setLoading(false);
     }
@@ -60,7 +64,7 @@ export const RegisterScreen = ({ navigation }: any) => {
       <SafeAreaView style={styles.safe}>
         <ScrollView contentContainerStyle={styles.content}>
           <View style={styles.iconWrap}>
-            <Text style={styles.iconText}>🌱</Text>
+            <Sprout size={44} color="#4CAF50" />
           </View>
           <Text style={styles.title}>Create Account</Text>
           <Text style={styles.sub}>Start tracking your budget today</Text>
@@ -102,7 +106,7 @@ export const RegisterScreen = ({ navigation }: any) => {
                 secureTextEntry={!showPassword}
               />
               <TouchableOpacity onPress={() => setShowPassword(!showPassword)} style={styles.eyeBtn}>
-                <Text style={styles.eyeText}>{showPassword ? '👁️' : '🙈'}</Text>
+                {showPassword ? <Eye size={20} color="#BDBDBD" /> : <EyeOff size={20} color="#BDBDBD" />}
               </TouchableOpacity>
             </View>
           </View>

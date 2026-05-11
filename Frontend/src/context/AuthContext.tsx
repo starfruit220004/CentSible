@@ -72,10 +72,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const isAuthenticated = !!token;
 
+  // FIX: read token from storage as fallback in case state is still null
   const apiFetch = async (endpoint: string, options: RequestInit = {}) => {
+    const currentToken = token || await safeStorage.getItem('token');
+    console.log('TOKEN:', currentToken);
     const headers = {
       'Content-Type': 'application/json',
-      ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+      ...(currentToken ? { 'Authorization': `Bearer ${currentToken}` } : {}),
       ...options.headers,
     };
     return fetch(`${API_URL}${endpoint}`, { ...options, headers });
@@ -88,7 +91,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       body: JSON.stringify({ username, password }),
     });
     const data = await res.json();
-    if (!res.ok) throw new Error(data.error || 'Login failed');
+    if (!res.ok) throw new Error(data.error || data.detail || 'Login failed');
     setUser(data.user);
     setToken(data.access);
     setIsGuest(false);
@@ -103,7 +106,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       body: JSON.stringify({ username, email, password }),
     });
     const data = await res.json();
-    if (!res.ok) throw new Error(JSON.stringify(data));
+    if (!res.ok) {
+      // Handle Django's potential field-specific error dictionaries
+      const errorMsg = data.error || data.detail || (typeof data === 'object' ? Object.values(data).flat()[0] : 'Registration failed');
+      throw new Error(String(errorMsg));
+    }
     setUser(data.user);
     setToken(data.access);
     setIsGuest(false);
@@ -117,8 +124,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       body: JSON.stringify(updateData),
     });
     const data = await res.json();
-    if (!res.ok) throw new Error(JSON.stringify(data));
-    
+    if (!res.ok) {
+      const errorMsg = data.error || data.detail || (typeof data === 'object' ? Object.values(data).flat()[0] : 'Update failed');
+      throw new Error(String(errorMsg));
+    }
+
     const updatedUser = { ...user, ...data } as User;
     setUser(updatedUser);
     await safeStorage.setItem('user', JSON.stringify(updatedUser));

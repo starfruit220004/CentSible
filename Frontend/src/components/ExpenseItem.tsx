@@ -1,22 +1,42 @@
 // src/components/ExpenseItem.tsx
 
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Alert } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { 
+  UtensilsCrossed, Bus, BookOpen, Gamepad2, 
+  Activity, Shirt, Package, Banknote 
+} from 'lucide-react-native';
 import { Expense } from '../types';
 import { CATEGORIES, CATEGORY_COLORS } from '../constants/categories';
 import { formatCurrency, formatDate } from '../utils/formatCurrency';
+import { useAlert } from '../context/AlertContext';
 
 interface Props {
   expense: Expense;
-  onDelete: (id: string) => void;
+  onDelete: (id: string) => void | Promise<void>;
 }
+
+const CategoryIcon = ({ icon, color }: { icon: string; color: string }) => {
+  const props = { color, size: 20 };
+  switch (icon) {
+    case 'UtensilsCrossed': return <UtensilsCrossed {...props} />;
+    case 'Bus':             return <Bus {...props} />;
+    case 'BookOpen':        return <BookOpen {...props} />;
+    case 'Gamepad2':        return <Gamepad2 {...props} />;
+    case 'Activity':        return <Activity {...props} />;
+    case 'Shirt':           return <Shirt {...props} />;
+    case 'Package':         return <Package {...props} />;
+    default:                return <Banknote {...props} />;
+  }
+};
 
 export const ExpenseItem: React.FC<Props> = ({ expense, onDelete }) => {
   const cat = CATEGORIES.find(c => c.value === expense.category);
   const color = CATEGORY_COLORS[expense.category] || '#9E9E9E';
+  const { showAlert } = useAlert();
 
   const handleDelete = () => {
-    Alert.alert('Delete Expense', 'Remove this expense?', [
+    showAlert('Delete Expense', 'Remove this expense?', [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Delete', style: 'destructive', onPress: () => onDelete(expense.id) },
     ]);
@@ -26,14 +46,14 @@ export const ExpenseItem: React.FC<Props> = ({ expense, onDelete }) => {
     <View style={styles.container}>
       {/* Category icon pill */}
       <View style={[styles.iconPill, { backgroundColor: color + '20' }]}>
-        <Text style={styles.iconText}>{cat?.label?.split(' ')[0] ?? '💸'}</Text>
+        <CategoryIcon icon={cat?.icon ?? ''} color={color} />
       </View>
 
       {/* Details */}
       <View style={styles.info}>
         <Text style={styles.description}>{expense.description}</Text>
         <Text style={styles.meta}>
-          {cat?.label?.split(' ').slice(1).join(' ') ?? expense.category} · {formatDate(expense.date)}
+          {cat?.label ?? expense.category} · {formatDate(expense.date)}
         </Text>
       </View>
 

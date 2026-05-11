@@ -3,6 +3,9 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
+import { 
+  Wallet, Banknote, Receipt, Target, CreditCard 
+} from 'lucide-react-native';
 import { formatCurrency } from '../utils/formatCurrency';
 
 interface Props {
@@ -27,22 +30,24 @@ export const BudgetCard: React.FC<Props> = ({
   const limitRemaining  = budgetLimit > 0 ? budgetLimit - totalSpent : null;
   const cashRemaining   = allowance - totalSpent;
 
-  const statusLabel = isOver ? 'Over limit!' : isWarning ? 'Almost at limit!' : budgetLimit > 0 ? 'On track 👍' : 'No limit set';
+  const statusLabel = isOver ? 'Over limit!' : isWarning ? 'Almost at limit!' : budgetLimit > 0 ? 'On track' : 'No limit set';
   const statusBg    = isOver ? '#FFEBEE' : isWarning ? '#FFF3E0' : '#E8F5E9';
   const statusColor = isOver ? '#C62828' : isWarning ? '#E65100' : '#2E7D32';
 
   return (
     <View style={styles.card}>
-
       {/* ── Title ── */}
-      <Text style={styles.title}>My Budget 💰</Text>
+      <View style={styles.titleRow}>
+        <Text style={styles.title}>My Budget</Text>
+        <Wallet size={20} color="#1B5E20" />
+      </View>
 
       {/* ── Donut row ── */}
       <View style={styles.donutRow}>
 
         {/* Left stat */}
         <View style={styles.sideStat}>
-          <Text style={styles.sideEmoji}>💵</Text>
+          <Banknote size={20} color="#4CAF50" style={{ marginBottom: 4 }} />
           <Text style={styles.sideValue} numberOfLines={1} adjustsFontSizeToFit>
             {formatCurrency(allowance)}
           </Text>
@@ -83,7 +88,7 @@ export const BudgetCard: React.FC<Props> = ({
 
         {/* Right stat */}
         <View style={styles.sideStat}>
-          <Text style={styles.sideEmoji}>🧾</Text>
+          <Receipt size={20} color="#E53935" style={{ marginBottom: 4 }} />
           <Text style={[styles.sideValue, { color: '#E53935' }]} numberOfLines={1} adjustsFontSizeToFit>
             {formatCurrency(totalSpent)}
           </Text>
@@ -101,7 +106,7 @@ export const BudgetCard: React.FC<Props> = ({
       <View style={styles.infoBlock}>
 
         <View style={styles.infoRow}>
-          <Text style={styles.infoEmoji}>🎯</Text>
+          <Target size={18} color="#1565C0" style={{ marginRight: 10 }} />
           <View style={styles.infoTextGroup}>
             <Text style={styles.infoTitle}>Budget limit</Text>
             <Text style={styles.infoSubtitle}>your spending cap</Text>
@@ -114,7 +119,7 @@ export const BudgetCard: React.FC<Props> = ({
         <View style={styles.infoDivider} />
 
         <View style={styles.infoRow}>
-          <Text style={styles.infoEmoji}>💳</Text>
+          <CreditCard size={18} color="#4CAF50" style={{ marginRight: 10 }} />
           <View style={styles.infoTextGroup}>
             <Text style={styles.infoTitle}>Left to spend</Text>
             <Text style={styles.infoSubtitle}>before hitting limit</Text>
@@ -130,22 +135,27 @@ export const BudgetCard: React.FC<Props> = ({
           </Text>
         </View>
 
-      </View>
+        <View style={styles.infoDivider} />
 
-      {/* ── Cash remaining ── */}
-      <View style={styles.cashRow}>
-        <Text style={styles.cashLabel}>💰  Cash remaining (income − spent)</Text>
-        <Text
-          style={[styles.cashValue, { color: cashRemaining < 0 ? '#E53935' : '#2E7D32' }]}
-          numberOfLines={1}
-        >
-          {formatCurrency(cashRemaining)}
-        </Text>
-      </View>
+        <View style={styles.infoRow}>
+          <Wallet size={18} color="#757575" style={{ marginRight: 10 }} />
+          <View style={styles.infoTextGroup}>
+            <Text style={styles.infoTitle}>Cash remaining</Text>
+            <Text style={styles.infoSubtitle}>income − spent</Text>
+          </View>
+          <Text
+            style={[styles.infoValue, { color: cashRemaining < 0 ? '#E53935' : '#2E7D32' }]}
+            numberOfLines={1}
+          >
+            {formatCurrency(cashRemaining)}
+          </Text>
+        </View>
 
+      </View>
     </View>
   );
 };
+
 
 const styles = StyleSheet.create({
   card: {
@@ -167,6 +177,11 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '800',
     color: '#1B5E20',
+  },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     marginBottom: 18,
   },
 
@@ -290,30 +305,5 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     flexShrink: 0,
     marginLeft: 8,
-  },
-
-  // ── Cash row ──
-  cashRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: '#F8FBF8',
-    borderRadius: 10,
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-    borderWidth: 1,
-    borderColor: '#EEEEEE',
-    gap: 8,
-  },
-  cashLabel: {
-    fontSize: 11,
-    color: '#757575',
-    fontWeight: '600',
-    flex: 1,
-  },
-  cashValue: {
-    fontSize: 13,
-    fontWeight: '900',
-    flexShrink: 0,
   },
 });

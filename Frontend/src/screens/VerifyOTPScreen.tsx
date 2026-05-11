@@ -1,19 +1,23 @@
 import React, { useState } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity,
-  StyleSheet, Alert, KeyboardAvoidingView, Platform, ScrollView,
+  StyleSheet, KeyboardAvoidingView, Platform, ScrollView,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { API_URL } from '../constants/config';
+import { useAlert } from '../context/AlertContext';
+
+import { Mail } from 'lucide-react-native';
 
 export const VerifyOTPScreen = ({ navigation, route }: any) => {
   const { email } = route.params;
+  const { showAlert } = useAlert();
   const [otp, setOtp] = useState('');
   const [loading, setLoading] = useState(false);
 
   const handleVerify = async () => {
     if (!otp.trim() || otp.length < 6)
-      return Alert.alert('Invalid OTP', 'Please enter the 6-digit OTP sent to your email.');
+      return showAlert('Invalid OTP', 'Please enter the 6-digit OTP sent to your email.');
 
     try {
       setLoading(true);
@@ -23,11 +27,11 @@ export const VerifyOTPScreen = ({ navigation, route }: any) => {
         body: JSON.stringify({ email, code: otp.trim() }),
       });
       const data = await res.json();
-      if (!res.ok) return Alert.alert('Error', data.error || 'Invalid OTP.');
+      if (!res.ok) return showAlert('Error', data.error || 'Invalid OTP.');
       // Go to reset password screen, pass email and otp
       navigation.navigate('ResetPassword', { email, code: otp.trim() });
     } catch (e: any) {
-      Alert.alert('Error', 'Something went wrong. Please try again.');
+      showAlert('Error', 'Something went wrong. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -40,9 +44,9 @@ export const VerifyOTPScreen = ({ navigation, route }: any) => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email }),
       });
-      Alert.alert('OTP Resent', 'A new OTP has been sent to your email.');
+      showAlert('OTP Resent', 'A new OTP has been sent to your email.');
     } catch {
-      Alert.alert('Error', 'Could not resend OTP. Please try again.');
+      showAlert('Error', 'Could not resend OTP. Please try again.');
     }
   };
 
@@ -61,7 +65,7 @@ export const VerifyOTPScreen = ({ navigation, route }: any) => {
 
           {/* Header */}
           <View style={styles.iconWrap}>
-            <Text style={styles.iconText}>📩</Text>
+            <Mail size={44} color="#4CAF50" />
           </View>
           <Text style={styles.title}>Check Your Email</Text>
           <Text style={styles.sub}>

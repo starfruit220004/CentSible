@@ -1,13 +1,13 @@
 // src/constants/categories.ts
 
 export const CATEGORIES = [
-  { label: '🍔 Food',            value: 'food' },
-  { label: '🚌 Transportation',  value: 'transportation' },
-  { label: '📚 School Supplies', value: 'school' },
-  { label: '🎮 Entertainment',   value: 'entertainment' },
-  { label: '💊 Health',          value: 'health' },
-  { label: '👗 Clothing',        value: 'clothing' },
-  { label: '📦 Others',          value: 'others' },
+  { label: 'Food',            value: 'food',           icon: 'UtensilsCrossed' },
+  { label: 'Transportation',  value: 'transportation', icon: 'Bus' },
+  { label: 'School Supplies', value: 'school',         icon: 'BookOpen' },
+  { label: 'Entertainment',   value: 'entertainment',  icon: 'Gamepad2' },
+  { label: 'Health',          value: 'health',         icon: 'Activity' },
+  { label: 'Clothing',        value: 'clothing',       icon: 'Shirt' },
+  { label: 'Others',          value: 'others',         icon: 'Package' },
 ];
 
 export const CATEGORY_COLORS: Record<string, string> = {

@@ -3,6 +3,8 @@ import {
   Modal, View, Text, TouchableOpacity, StyleSheet, Pressable,
 } from 'react-native';
 
+import { Lock } from 'lucide-react-native';
+
 interface Props {
   visible: boolean;
   onClose: () => void;
@@ -18,9 +20,8 @@ export const AuthModal = ({ visible, onClose, onLogin, onRegister }: Props) => {
 
           {/* Icon */}
           <View style={styles.iconWrap}>
-            <Text style={styles.icon}>🔒</Text>
+            <Lock size={36} color="#4CAF50" />
           </View>
-
           {/* Title */}
           <Text style={styles.title}>Login Required</Text>
           <Text style={styles.subtitle}>

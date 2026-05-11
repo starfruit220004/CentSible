@@ -1,20 +1,43 @@
 import React, { useState, useMemo } from 'react';
 import {
-  View, Text, TextInput, TouchableOpacity, StyleSheet, ScrollView, Alert,
+  View, Text, TextInput, TouchableOpacity, StyleSheet, ScrollView,
   KeyboardAvoidingView, Platform, Modal, Pressable, FlatList,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { useBudget } from '../hooks/useBudget';
 import { useAuth } from '../context/AuthContext';
+import { useAlert } from '../context/AlertContext';
 import { AuthModal } from '../components/AuthModal';
 import { CATEGORIES } from '../constants/categories';
 import { formatCurrency } from '../utils/formatCurrency';
+
+import { 
+  Banknote, Lock, PenTool, Search, 
+  CheckCircle, ChevronDown, Check,
+  UtensilsCrossed, Bus, BookOpen, Gamepad2, 
+  Activity, Shirt, Package
+} from 'lucide-react-native';
+
+const CategoryIcon = ({ icon, color, size = 18 }: { icon: string; color?: string; size?: number }) => {
+  const props = { color: color || '#2E7D32', size };
+  switch (icon) {
+    case 'UtensilsCrossed': return <UtensilsCrossed {...props} />;
+    case 'Bus':             return <Bus {...props} />;
+    case 'BookOpen':        return <BookOpen {...props} />;
+    case 'Gamepad2':        return <Gamepad2 {...props} />;
+    case 'Activity':        return <Activity {...props} />;
+    case 'Shirt':           return <Shirt {...props} />;
+    case 'Package':         return <Package {...props} />;
+    default:                return <Banknote {...props} />;
+  }
+};
 
 export const AddExpenseScreen = () => {
   const navigation = useNavigation<any>();
   const { isGuest } = useAuth();
   const { addExpense, getTotalIncome, getTotalExpenses } = useBudget();
+  const { showAlert } = useAlert();
 
   const [amount, setAmount] = useState('');
   const [description, setDescription] = useState('');
@@ -29,8 +52,7 @@ export const AddExpenseScreen = () => {
     return CATEGORIES.filter(c => c.label.toLowerCase().includes(q));
   }, [search]);
 
-  const activeCategoryLabel =
-    CATEGORIES.find(c => c.value === selectedCategory)?.label ?? selectedCategory;
+  const activeCategory = CATEGORIES.find(c => c.value === selectedCategory);
 
   const handleSelectCategory = (value: string) => {
     setSelectedCategory(value);
@@ -46,12 +68,12 @@ export const AddExpenseScreen = () => {
     }
 
     const val = parseFloat(amount);
-    if (isNaN(val) || val <= 0) return Alert.alert('Invalid Amount', 'Please enter a valid amount.');
-    if (!description.trim()) return Alert.alert('Missing Info', 'Please enter a description.');
+    if (isNaN(val) || val <= 0) return showAlert('Invalid Amount', 'Please enter a valid amount.');
+    if (!description.trim()) return showAlert('Missing Info', 'Please enter a description.');
 
     const remaining = getTotalIncome() - getTotalExpenses();
     if (val > remaining) {
-      Alert.alert(
+      showAlert(
         'Insufficient Balance',
         `You only have ${formatCurrency(remaining)} left. Add anyway?`,
         [
@@ -68,7 +90,7 @@ export const AddExpenseScreen = () => {
     addExpense({ amount: val, description: description.trim(), category: selectedCategory });
     setAmount('');
     setDescription('');
-    Alert.alert('✅ Added!', `${formatCurrency(val)} expense recorded.`);
+    showAlert('Added!', `${formatCurrency(val)} expense recorded.`);
   };
 
   return (
@@ -89,7 +111,7 @@ export const AddExpenseScreen = () => {
               <Text style={styles.sub}>Log what you spent today</Text>
             </View>
             <View style={styles.illustration}>
-              <Text style={{ fontSize: 40 }}>💵</Text>
+              <Banknote size={40} color="#4CAF50" />
             </View>
           </View>
 
@@ -99,9 +121,10 @@ export const AddExpenseScreen = () => {
               style={styles.guestBanner}
               onPress={() => setAuthModalVisible(true)}
             >
-              <Text style={styles.guestBannerText}>
-                🔒 Login to record your expenses
-              </Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+                <Lock size={16} color="#E65100" />
+                <Text style={styles.guestBannerText}>Login to record your expenses</Text>
+              </View>
             </TouchableOpacity>
           )}
 
@@ -132,7 +155,7 @@ export const AddExpenseScreen = () => {
                 value={description}
                 onChangeText={setDescription}
               />
-              <Text style={styles.inputIcon}>📝</Text>
+              <PenTool size={18} color="#BDBDBD" />
             </View>
           </View>
 
@@ -144,16 +167,19 @@ export const AddExpenseScreen = () => {
               onPress={() => setModalVisible(true)}
               activeOpacity={0.8}
             >
-              <Text style={styles.dropdownBtnText} numberOfLines={1}>
-                {activeCategoryLabel}
-              </Text>
-              <Text style={styles.dropdownArrow}>▾</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}>
+                <CategoryIcon icon={activeCategory?.icon ?? ''} />
+                <Text style={styles.dropdownBtnText} numberOfLines={1}>
+                  {activeCategory?.label ?? selectedCategory}
+                </Text>
+              </View>
+              <ChevronDown size={20} color="#BDBDBD" />
             </TouchableOpacity>
           </View>
 
           {/* Submit */}
           <TouchableOpacity style={styles.submitBtn} onPress={handleAdd} activeOpacity={0.85}>
-            <Text style={styles.submitText}>Record Expense ✓</Text>
+            <Text style={styles.submitText}>Record Expense</Text>
           </TouchableOpacity>
 
         </ScrollView>
@@ -174,7 +200,7 @@ export const AddExpenseScreen = () => {
             <View style={styles.handleBar} />
             <Text style={styles.modalTitle}>Select Category</Text>
             <View style={styles.searchBox}>
-              <Text style={styles.searchIcon}>🔍</Text>
+              <Search size={18} color="#BDBDBD" />
               <TextInput
                 style={styles.searchInput}
                 placeholder="Search category…"
@@ -202,10 +228,13 @@ export const AddExpenseScreen = () => {
                     onPress={() => handleSelectCategory(item.value)}
                     activeOpacity={0.7}
                   >
-                    <Text style={[styles.optionLabel, isActive && styles.optionLabelActive]}>
-                      {item.label}
-                    </Text>
-                    {isActive && <Text style={styles.optionCheck}>✓</Text>}
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 }}>
+                      <CategoryIcon icon={item.icon} color={isActive ? '#2E7D32' : '#757575'} />
+                      <Text style={[styles.optionLabel, isActive && styles.optionLabelActive]}>
+                        {item.label}
+                      </Text>
+                    </View>
+                    {isActive && <Check size={20} color="#4CAF50" />}
                   </TouchableOpacity>
                 );
               }}

@@ -1,9 +1,9 @@
 // src/context/BudgetContext.tsx
 
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
-import { Alert } from 'react-native';
 import { BudgetState, Expense, SavingsGoal, Income } from '../types';
 import { useAuth } from './AuthContext';
+import { useAlert } from './AlertContext';
 
 // 1. Define what actions the context exposes
 interface BudgetContextType extends BudgetState {
@@ -11,6 +11,7 @@ interface BudgetContextType extends BudgetState {
   resetDay: number;
   resetMonth: number;
   resetDate: string | null;
+  lastRolloverAt: string | null;
   addIncome: (income: Omit<Income, 'id' | 'date'>) => Promise<void>;
   deleteIncome: (id: string) => Promise<void>;
   setBudgetLimit: (limit: number, params?: { frequency?: string, day?: number, month?: number, date?: string | null }) => Promise<void>;
@@ -31,6 +32,7 @@ const BudgetContext = createContext<BudgetContextType | undefined>(undefined);
 // 3. The Provider
 export const BudgetProvider = ({ children }: { children: ReactNode }) => {
   const { isAuthenticated, apiFetch } = useAuth();
+  const { showAlert } = useAlert();
   const [incomes, setIncomes] = useState<Income[]>([]);
   const [budgetLimit, setBudgetLimitState] = useState<number>(0);
   
@@ -139,9 +141,9 @@ export const BudgetProvider = ({ children }: { children: ReactNode }) => {
       
       if (budgetLimit > 0) {
         if (newTotal > budgetLimit) {
-          Alert.alert('⚠️ Budget Exceeded', `You have gone over your budget of ₱${budgetLimit}!`);
+          showAlert('⚠️ Budget Exceeded', `You have gone over your budget of ₱${budgetLimit}!`);
         } else if (newTotal >= budgetLimit * 0.8) {
-          Alert.alert('⚡ Near Limit', 'You have used 80% of your budget.');
+          showAlert('⚡ Near Limit', 'You have used 80% of your budget.');
         }
       }
       setExpenses(prev => [newExp, ...prev]);
@@ -197,17 +199,17 @@ export const BudgetProvider = ({ children }: { children: ReactNode }) => {
     });
     if (res.ok) {
       const data = await res.json();
-      Alert.alert('🎉 Saved!', data.message);
+      showAlert('🎉 Saved!', data.message);
       refreshData();
     } else {
       const err = await res.json();
-      Alert.alert('Error', err.error || 'Failed to rollover');
+      showAlert('Error', err.error || 'Failed to rollover');
     }
   };
 
   return (
     <BudgetContext.Provider value={{
-      incomes, budgetLimit, resetFrequency, resetDay, resetMonth, resetDate, expenses, goals,
+      incomes, budgetLimit, resetFrequency, resetDay, resetMonth, resetDate, lastRolloverAt, expenses, goals,
       addIncome, deleteIncome, setBudgetLimit,
       addExpense, deleteExpense,
       addGoal, updateGoalSavings, performRollover,

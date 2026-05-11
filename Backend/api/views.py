@@ -7,7 +7,7 @@ from django.contrib.auth import authenticate
 from django.contrib.auth.models import User
 from django.core.mail import send_mail
 from django.conf import settings
-from .models import Income, Expense, SavingsGoal, BudgetLimit, OTPCode
+from .models import Income, Expense, SavingsGoal, BudgetLimit, OTPCode, UserProfile
 from .serializers import (
     RegisterSerializer, IncomeSerializer,
     ExpenseSerializer, SavingsGoalSerializer, BudgetLimitSerializer,
@@ -60,7 +60,6 @@ def forgot_password_view(request):
     if not email:
         return Response({'error': 'Email is required.'}, status=status.HTTP_400_BAD_REQUEST)
 
-    # Use filter().first() to avoid error when multiple users share same email
     user = User.objects.filter(email=email).first()
     if not user:
         return Response({'message': 'If this email is registered, an OTP has been sent.'})
@@ -93,13 +92,11 @@ Western Mindanao State University''',
             fail_silently=False,
         )
     except Exception as e:
-        # In development, email errors are logged but still return success
         if settings.DEBUG:
             print(f'Email sending error (development mode): {str(e)}')
         else:
-            # In production, return error
             return Response({'error': 'Failed to send OTP. Please try again.'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
-    
+
     return Response({'message': 'If this email is registered, an OTP has been sent.'})
 
 
@@ -260,7 +257,6 @@ def perform_rollover(request):
     except SavingsGoal.DoesNotExist:
         return Response({'error': 'Goal not found'}, status=status.HTTP_404_NOT_FOUND)
 
-    # Calculate balance
     total_income = Income.objects.filter(user=request.user).aggregate(Sum('amount'))['amount__sum'] or 0
     total_expenses = Expense.objects.filter(user=request.user).aggregate(Sum('amount'))['amount__sum'] or 0
     balance = float(total_income - total_expenses)
@@ -268,18 +264,58 @@ def perform_rollover(request):
     if balance <= 0:
         return Response({'error': 'No balance to rollover'}, status=status.HTTP_400_BAD_REQUEST)
 
-    # Add to goal
     goal.saved_amount = float(goal.saved_amount) + balance
     goal.save()
 
-    # Clear current cycle data
     Income.objects.filter(user=request.user).delete()
     Expense.objects.filter(user=request.user).delete()
 
-    # Update budget limit rollover time
     limit = BudgetLimit.objects.filter(user=request.user).last()
     if limit:
         limit.last_rollover_at = timezone.now()
         limit.save()
 
     return Response({'message': f'Successfully rolled over ₱{balance:.2f} to {goal.title}!'})
+
+
+@api_view(['GET', 'PATCH'])
+@permission_classes([IsAuthenticated])
+def profile_view(request):
+    user = request.user
+    profile, _ = UserProfile.objects.get_or_create(user=user)
+
+    if request.method == 'GET':
+        return Response({
+            'id': user.id,
+            'username': user.username,
+            'email': user.email,
+            'profile_picture': profile.profile_picture,
+        })
+
+    # PATCH
+    username = request.data.get('username', '').strip()
+    email = request.data.get('email', '').strip()
+    profile_picture = request.data.get('profile_picture', None)
+
+    if username and username != user.username:
+        if User.objects.filter(username=username).exists():
+            return Response({'error': 'Username already taken.'}, status=status.HTTP_400_BAD_REQUEST)
+        user.username = username
+    
+    if email and email != user.email:
+        if User.objects.filter(email=email).exists():
+            return Response({'error': 'Email already registered.'}, status=status.HTTP_400_BAD_REQUEST)
+        user.email = email
+    
+    user.save()
+
+    if profile_picture is not None:
+        profile.profile_picture = profile_picture
+        profile.save()
+
+    return Response({
+        'id': user.id,
+        'username': user.username,
+        'email': user.email,
+        'profile_picture': profile.profile_picture,
+    })

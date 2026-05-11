@@ -1,13 +1,17 @@
 import React, { useState } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity,
-  StyleSheet, Alert, KeyboardAvoidingView, Platform, ScrollView,
+  StyleSheet, KeyboardAvoidingView, Platform, ScrollView,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../context/AuthContext';
+import { useAlert } from '../context/AlertContext';
+
+import { Banknote, Eye, EyeOff } from 'lucide-react-native';
 
 export const LoginScreen = ({ navigation }: any) => {
   const { login, continueAsGuest, isGuest } = useAuth();
+  const { showAlert } = useAlert();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -15,12 +19,12 @@ export const LoginScreen = ({ navigation }: any) => {
 
   const handleLogin = async () => {
     if (!username.trim() || !password.trim())
-      return Alert.alert('Missing Info', 'Please enter username and password.');
+      return showAlert('Missing Info', 'Please enter username and password.');
     try {
       setLoading(true);
       await login(username.trim(), password);
     } catch (e: any) {
-      Alert.alert('Login Failed', e.message);
+      showAlert('Login Failed', e.message);
     } finally {
       setLoading(false);
     }
@@ -44,7 +48,7 @@ export const LoginScreen = ({ navigation }: any) => {
 
           {/* Header */}
           <View style={styles.iconWrap}>
-            <Text style={styles.iconText}>💸</Text>
+            <Banknote size={44} color="#4CAF50" />
           </View>
           <Text style={styles.title}>Welcome Back!</Text>
           <Text style={styles.sub}>Login to your CentSible account</Text>
@@ -78,7 +82,7 @@ export const LoginScreen = ({ navigation }: any) => {
                 onPress={() => setShowPassword(!showPassword)}
                 style={styles.eyeBtn}
               >
-                <Text style={styles.eyeText}>{showPassword ? '👁️' : '🙈'}</Text>
+                {showPassword ? <Eye size={20} color="#BDBDBD" /> : <EyeOff size={20} color="#BDBDBD" />}
               </TouchableOpacity>
             </View>
           </View>

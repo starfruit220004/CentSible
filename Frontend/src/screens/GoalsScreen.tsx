@@ -1,20 +1,26 @@
 import React, { useState } from 'react';
 import {
   View, Text, ScrollView, StyleSheet, TextInput,
-  TouchableOpacity, Alert, KeyboardAvoidingView, Platform,
+  TouchableOpacity, KeyboardAvoidingView, Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { useBudget } from '../hooks/useBudget';
 import { useAuth } from '../context/AuthContext';
+import { useAlert } from '../context/AlertContext';
 import { AuthModal } from '../components/AuthModal';
 import { ProgressBar } from '../components/ProgressBar';
 import { formatCurrency } from '../utils/formatCurrency';
+
+import { 
+  Target, Lock, Wallet, Sprout, Trophy, PartyPopper, CheckCircle 
+} from 'lucide-react-native';
 
 export const GoalsScreen = () => {
   const navigation = useNavigation<any>();
   const { isGuest } = useAuth();
   const { goals, addGoal, updateGoalSavings } = useBudget();
+  const { showAlert } = useAlert();
 
   const [title, setTitle] = useState('');
   const [target, setTarget] = useState('');
@@ -27,13 +33,13 @@ export const GoalsScreen = () => {
       setAuthModalVisible(true);
       return;
     }
-    if (!title.trim()) return Alert.alert('Missing', 'Enter a goal title.');
+    if (!title.trim()) return showAlert('Missing', 'Enter a goal title.');
     const val = parseFloat(target);
-    if (isNaN(val) || val <= 0) return Alert.alert('Invalid', 'Enter a valid target amount.');
+    if (isNaN(val) || val <= 0) return showAlert('Invalid', 'Enter a valid target amount.');
     addGoal({ title: title.trim(), targetAmount: val, savedAmount: 0 });
     setTitle('');
     setTarget('');
-    Alert.alert('🎯 Goal Added!', `"${title}" goal created.`);
+    showAlert('Goal Added', `"${title}" goal created.`);
   };
 
   const handleAddSavings = (id: string) => {
@@ -43,7 +49,7 @@ export const GoalsScreen = () => {
       return;
     }
     const val = parseFloat(addAmount[id] || '0');
-    if (isNaN(val) || val <= 0) return Alert.alert('Invalid', 'Enter a valid amount to add.');
+    if (isNaN(val) || val <= 0) return showAlert('Invalid', 'Enter a valid amount to add.');
     updateGoalSavings(id, val);
     setAddAmount(prev => ({ ...prev, [id]: '' }));
   };
@@ -60,7 +66,10 @@ export const GoalsScreen = () => {
           showsVerticalScrollIndicator={false}
         >
           {/* Header */}
-          <Text style={styles.header}>Savings Goals 🎯</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 4 }}>
+            <Text style={styles.header}>Savings Goals</Text>
+            <Target size={26} color="#1B5E20" />
+          </View>
           <Text style={styles.sub}>Save towards what matters</Text>
 
           {/* Guest Banner */}
@@ -69,20 +78,23 @@ export const GoalsScreen = () => {
               style={styles.guestBanner}
               onPress={() => setAuthModalVisible(true)}
             >
-              <Text style={styles.guestBannerText}>
-                🔒 Login to create and track your savings goals
-              </Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+                <Lock size={16} color="#E65100" />
+                <Text style={styles.guestBannerText}>
+                  Login to create and track your savings goals
+                </Text>
+              </View>
             </TouchableOpacity>
           )}
 
           {/* Create Goal Form */}
           <View style={styles.card}>
             <View style={styles.cardHeaderRow}>
-              <Text style={styles.cardIcon}>🎯</Text>
+              <Target size={20} color="#1B5E20" style={{ marginRight: 8 }} />
               <Text style={styles.cardTitle}>New Goal</Text>
             </View>
             <View style={styles.inputWrapper}>
-              <Text style={styles.inputIcon}>🎯</Text>
+              <Target size={18} color="#BDBDBD" style={{ marginRight: 10 }} />
               <TextInput
                 style={styles.input}
                 placeholder="Goal title (e.g. New Phone)"
@@ -92,7 +104,7 @@ export const GoalsScreen = () => {
               />
             </View>
             <View style={styles.inputWrapper}>
-              <Text style={styles.inputIcon}>💰</Text>
+              <Wallet size={18} color="#BDBDBD" style={{ marginRight: 10 }} />
               <TextInput
                 style={styles.input}
                 placeholder="Target amount (₱)"
@@ -111,9 +123,9 @@ export const GoalsScreen = () => {
           {goals.length === 0 ? (
             <View style={styles.empty}>
               <View style={styles.emptyIllustration}>
-                <Text style={{ fontSize: 60 }}>🌱</Text>
+                <Sprout size={60} color="#4CAF50" />
               </View>
-              <Text style={styles.emptyText}>No goals yet 🌱</Text>
+              <Text style={styles.emptyText}>No goals yet</Text>
               <Text style={styles.emptyHint}>
                 {isGuest ? 'Login to create savings goals!' : 'Create a savings goal above!'}
               </Text>
@@ -130,7 +142,10 @@ export const GoalsScreen = () => {
                 <View key={goal.id} style={[styles.goalCard, isAchieved && styles.goalCardAchieved]}>
                   {isAchieved && (
                     <View style={styles.achievedBadge}>
-                      <Text style={styles.achievedBadgeText}>Achieved! 🎉</Text>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                        <Trophy size={14} color="#2E7D32" />
+                        <Text style={styles.achievedBadgeText}>Achieved!</Text>
+                      </View>
                     </View>
                   )}
                   <Text style={styles.goalTitle}>{goal.title}</Text>

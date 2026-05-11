@@ -1,17 +1,23 @@
 import React, { useState, useEffect } from 'react';
 import {
   View, Text, ScrollView, StyleSheet, TextInput,
-  TouchableOpacity, Alert, KeyboardAvoidingView, Platform, Image,
+  TouchableOpacity, KeyboardAvoidingView, Platform, Image,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { useBudget } from '../hooks/useBudget';
 import { useAuth } from '../context/AuthContext';
+import { useAlert } from '../context/AlertContext';
 import { BudgetCard } from '../components/BudgetCard';
 import { ExpenseItem } from '../components/ExpenseItem';
 import { AuthModal } from '../components/AuthModal';
 import { ProfileModal } from '../components/ProfileModal';
 import { formatCurrency } from '../utils/formatCurrency';
+
+import { 
+  Sparkles, User as UserIcon, AlertTriangle, PlusCircle, 
+  Calendar, History, CheckCircle, Banknote, Target 
+} from 'lucide-react-native';
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const MONTHS = [
@@ -23,11 +29,12 @@ export const DashboardScreen = () => {
   const navigation = useNavigation<any>();
   const { isGuest, user, isAuthenticated } = useAuth();
   const {
-    budgetLimit, resetFrequency, resetDay, resetMonth, resetDate, goals, expenses,
+    budgetLimit, resetFrequency, resetDay, resetMonth, resetDate, lastRolloverAt, goals, expenses,
     setBudgetLimit, deleteExpense,
     addIncome, getTotalExpenses, getTotalIncome, getRemainingBalance,
     spentPercentage, isOverLimit, performRollover
   } = useBudget();
+  const { showAlert } = useAlert();
 
   const [incomeAmount, setIncomeAmount] = useState('');
   const [incomeSource, setIncomeSource] = useState('');
@@ -68,9 +75,14 @@ export const DashboardScreen = () => {
 
     const balance = getRemainingBalance();
     
-    if (isResetDay && balance > 0 && goals.length > 0) {
-      Alert.alert(
-        '💰 New Allowance Cycle!',
+    // Check if we already rolled over today to prevent duplicate alerts
+    const lastRollover = lastRolloverAt ? new Date(lastRolloverAt) : null;
+    const todayStr = now.toDateString();
+    const alreadyRolledOver = lastRollover && lastRollover.toDateString() === todayStr;
+
+    if (isResetDay && balance > 0 && goals.length > 0 && !alreadyRolledOver) {
+      showAlert(
+        'New Allowance Cycle!',
         `Your budget has reset. You have ${formatCurrency(balance)} left from the previous cycle. Move it to your savings?`,
         [
           { text: 'Not now', style: 'cancel' },
@@ -99,19 +111,19 @@ export const DashboardScreen = () => {
   const handleAddIncome = () => {
     requireAuth(() => {
       const val = parseFloat(incomeAmount);
-      if (isNaN(val) || val <= 0) return Alert.alert('Invalid', 'Enter a valid amount.');
-      if (!incomeSource.trim()) return Alert.alert('Invalid', 'Enter an income source.');
+      if (isNaN(val) || val <= 0) return showAlert('Invalid', 'Enter a valid amount.');
+      if (!incomeSource.trim()) return showAlert('Invalid', 'Enter an income source.');
       addIncome({ amount: val, source: incomeSource.trim() });
       setIncomeAmount('');
       setIncomeSource('');
-      Alert.alert('✅ Added!', `Income of ${formatCurrency(val)} recorded.`);
+      showAlert('Added!', `Income of ${formatCurrency(val)} recorded.`);
     });
   };
 
   const handleSetLimit = () => {
     requireAuth(() => {
       const val = parseFloat(inputLimit);
-      if (isNaN(val) || val <= 0) return Alert.alert('Invalid', 'Enter a valid budget.');
+      if (isNaN(val) || val <= 0) return showAlert('Invalid', 'Enter a valid budget.');
       
       setBudgetLimit(val, {
         frequency: freq,
@@ -121,7 +133,7 @@ export const DashboardScreen = () => {
       });
       
       setInputLimit('');
-      Alert.alert('✅ Budget Updated', `Reset frequency set to ${freq}.`);
+      showAlert('Budget Updated', `Reset frequency set to ${freq}.`);
     });
   };
 
@@ -135,29 +147,35 @@ export const DashboardScreen = () => {
           {/* Header */}
           <View style={styles.headerRow}>
             <View>
-              <Text style={styles.header}>CentSible 💸</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <Text style={styles.header}>CentSible</Text>
+                <Sparkles size={24} color="#4CAF50" />
+              </View>
               <Text style={styles.sub}>
-                {isGuest ? 'Browsing as Guest' : `Hello, ${user?.username} 👋`}
+                {isGuest ? 'Browsing as Guest' : `Hello, ${user?.username}`}
               </Text>
             </View>
             <TouchableOpacity style={styles.avatarBadge} onPress={handleAvatarPress}>
               {user?.profile_picture ? (
                 <Image source={{ uri: user.profile_picture }} style={styles.avatarMiniImage} />
               ) : (
-                <Text style={styles.avatarText}>👤</Text>
+                <UserIcon size={24} color="#4CAF50" />
               )}
             </TouchableOpacity>
           </View>
 
           {isGuest && (
             <TouchableOpacity style={styles.guestBanner} onPress={() => setAuthModalVisible(true)}>
-              <Text style={styles.guestBannerText}>👋 Guest mode. Login to save!</Text>
+              <Text style={styles.guestBannerText}>Guest mode. Login to save!</Text>
             </TouchableOpacity>
           )}
 
           {isOverLimit && (
             <View style={[styles.banner, { backgroundColor: '#FFEBEE', borderColor: '#FFCDD2' }]}>
-              <Text style={[styles.bannerText, { color: '#C62828' }]}>⚠️ Budget exceeded!</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+                <AlertTriangle size={18} color="#C62828" />
+                <Text style={[styles.bannerText, { color: '#C62828' }]}>Budget exceeded!</Text>
+              </View>
             </View>
           )}
 
@@ -171,7 +189,7 @@ export const DashboardScreen = () => {
           {/* Income Logger */}
           <View style={styles.card}>
             <View style={styles.cardHeaderRow}>
-              <Text style={styles.cardIcon}>💵</Text>
+              <Banknote size={20} color="#4CAF50" style={{ marginRight: 8 }} />
               <Text style={styles.cardTitle}>Add Income</Text>
             </View>
             <TextInput
@@ -199,7 +217,7 @@ export const DashboardScreen = () => {
           {/* Dynamic Budget Reset UI */}
           <View style={styles.card}>
             <View style={styles.cardHeaderRow}>
-              <Text style={styles.cardIcon}>🎯</Text>
+              <Target size={20} color="#4CAF50" style={{ marginRight: 8 }} />
               <Text style={styles.cardTitle}>Budget & Reset Plan</Text>
             </View>
             
@@ -296,7 +314,7 @@ export const DashboardScreen = () => {
           {recentExpenses.length > 0 && (
             <View style={styles.card}>
               <View style={styles.cardHeaderRow}>
-                <Text style={styles.cardIcon}>🧾</Text>
+                <History size={20} color="#4CAF50" style={{ marginRight: 8 }} />
                 <Text style={styles.cardTitle}>Recent Expenses</Text>
               </View>
               {recentExpenses.map(exp => (

@@ -1,18 +1,22 @@
 import React, { useState } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity,
-  StyleSheet, Alert, KeyboardAvoidingView, Platform, ScrollView,
+  StyleSheet, KeyboardAvoidingView, Platform, ScrollView,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { API_URL } from '../constants/config';
+import { useAlert } from '../context/AlertContext';
+
+import { Key } from 'lucide-react-native';
 
 export const ForgotPasswordScreen = ({ navigation }: any) => {
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
+  const { showAlert } = useAlert();
 
   const handleSendOTP = async () => {
     if (!email.trim())
-      return Alert.alert('Missing Info', 'Please enter your email address.');
+      return showAlert('Missing Info', 'Please enter your email address.');
 
     try {
       setLoading(true);
@@ -22,11 +26,11 @@ export const ForgotPasswordScreen = ({ navigation }: any) => {
         body: JSON.stringify({ email: email.trim() }),
       });
       const data = await res.json();
-      Alert.alert('OTP Sent', data.message || 'Check your email for the OTP code.');
+      showAlert('OTP Sent', data.message || 'Check your email for the OTP code.');
       // Go to OTP verification screen, pass email along
       navigation.navigate('VerifyOTP', { email: email.trim() });
     } catch (e: any) {
-      Alert.alert('Error', 'Something went wrong. Please try again.');
+      showAlert('Error', 'Something went wrong. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -47,7 +51,7 @@ export const ForgotPasswordScreen = ({ navigation }: any) => {
 
           {/* Header */}
           <View style={styles.iconWrap}>
-            <Text style={styles.iconText}>🔑</Text>
+            <Key size={44} color="#4CAF50" />
           </View>
           <Text style={styles.title}>Forgot Password?</Text>
           <Text style={styles.sub}>
