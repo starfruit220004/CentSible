@@ -47,8 +47,12 @@ def login_view(request):
     if not user:
         return Response({'error': 'Invalid username or password.'}, status=status.HTTP_401_UNAUTHORIZED)
     tokens = get_tokens(user)
+    profile, _ = UserProfile.objects.get_or_create(user=user) 
     return Response({
-        'user': {'id': user.id, 'username': user.username, 'email': user.email},
+        'user': {'id': user.id,
+                  'username': user.username,
+                  'email': user.email},
+                  'profile_picture': profile.profile_picture, 
         'access': tokens['access'], 'refresh': tokens['refresh'],
     })
 

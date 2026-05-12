@@ -91,6 +91,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       body: JSON.stringify({ username, password }),
     });
     const data = await res.json();
+    console.log('Login response user:', data.user);
     if (!res.ok) throw new Error(data.error || data.detail || 'Login failed');
     setUser(data.user);
     setToken(data.access);
